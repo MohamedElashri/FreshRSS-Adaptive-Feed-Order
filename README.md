@@ -13,7 +13,11 @@ Requires FreshRSS 1.31.
 Run on the Docker host with a container named `freshrss`.
 
 ```sh
-curl -fsSL https://github.com/MohamedElashri/FreshRSS-Adaptive-Feed-Order/archive/refs/heads/main.tar.gz | docker exec -i freshrss tar -xzf - -C /var/www/FreshRSS/extensions --strip-components=1 FreshRSS-Adaptive-Feed-Order-main/xExtension-AdaptiveFeedOrder
+curl -fsSL "https://github.com/MohamedElashri/\
+FreshRSS-Adaptive-Feed-Order/archive/refs/heads/main.tar.gz" |
+  docker exec -i freshrss tar -xzf - \
+    -C /var/www/FreshRSS/extensions --strip-components=1 \
+    FreshRSS-Adaptive-Feed-Order-main/xExtension-AdaptiveFeedOrder
 ```
 
 **Non-Docker**
@@ -21,7 +25,10 @@ curl -fsSL https://github.com/MohamedElashri/FreshRSS-Adaptive-Feed-Order/archiv
 Run from the FreshRSS installation directory.
 
 ```sh
-curl -fsSL https://github.com/MohamedElashri/FreshRSS-Adaptive-Feed-Order/archive/refs/heads/main.tar.gz | tar -xzf - -C extensions --strip-components=1 FreshRSS-Adaptive-Feed-Order-main/xExtension-AdaptiveFeedOrder
+curl -fsSL "https://github.com/MohamedElashri/\
+FreshRSS-Adaptive-Feed-Order/archive/refs/heads/main.tar.gz" |
+  tar -xzf - -C extensions --strip-components=1 \
+    FreshRSS-Adaptive-Feed-Order-main/xExtension-AdaptiveFeedOrder
 ```
 
 If you use a custom extensions directory, substitute its path. In Docker, mount the extensions directory as a volume to keep the extension when you recreate the container.
