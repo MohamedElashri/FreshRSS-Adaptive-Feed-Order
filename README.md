@@ -8,9 +8,9 @@ Rank articles across your FreshRSS subscriptions using keyword rules and words t
 
 Requires FreshRSS 1.31.
 
-**Docker**
+### Docker
 
-Run on the Docker host with a container named `freshrss`.
+Run this on the Docker host with `curl` installed. It assumes a running container named `freshrss` with `tar` available inside it.
 
 ```sh
 curl -fsSL "https://github.com/MohamedElashri/\
@@ -20,9 +20,11 @@ FreshRSS-Adaptive-Feed-Order/archive/refs/heads/main.tar.gz" |
     FreshRSS-Adaptive-Feed-Order-main/xExtension-AdaptiveFeedOrder
 ```
 
-**Non-Docker**
+If your container has a different name, replace `freshrss` after `docker exec -i`. If FreshRSS uses a custom extensions directory, replace the path after `-C` with the path **inside the container**. Mount that directory as a volume to keep the extension when you recreate the container.
 
-Run from the FreshRSS installation directory.
+### Non-Docker
+
+Run this from the FreshRSS installation directory with `curl`, `tar`, and write access to `extensions/`.
 
 ```sh
 curl -fsSL "https://github.com/MohamedElashri/\
@@ -31,7 +33,21 @@ FreshRSS-Adaptive-Feed-Order/archive/refs/heads/main.tar.gz" |
     FreshRSS-Adaptive-Feed-Order-main/xExtension-AdaptiveFeedOrder
 ```
 
-If you use a custom extensions directory, substitute its path. In Docker, mount the extensions directory as a volume to keep the extension when you recreate the container.
+If you run the command from another directory or use a custom extensions directory, replace `extensions` after `-C` with the full path to your extensions directory.
+
+Both commands download the current `main` branch from GitHub. The last argument selects the extension folder inside that archive.
+
+### Manual ZIP install
+
+1. [Download the ZIP](https://github.com/MohamedElashri/FreshRSS-Adaptive-Feed-Order/archive/refs/heads/main.zip) and extract it.
+2. Open `FreshRSS-Adaptive-Feed-Order-main` and copy `xExtension-AdaptiveFeedOrder` into your FreshRSS extensions directory. The copied folder should contain `extension.php` and `metadata.json` directly. If you set `THIRDPARTY_EXTENSIONS_PATH`, use that directory. [FreshRSS extension installation guide](https://freshrss.github.io/FreshRSS/en/admins/15_extensions.html#how-to-install)
+
+For Docker, copy the folder into the host directory mounted for extensions, or run this from inside the extracted archive folder. Use your container name and its extensions path.
+
+```sh
+docker cp xExtension-AdaptiveFeedOrder \
+  freshrss:/var/www/FreshRSS/extensions/
+```
 
 ## Use
 
