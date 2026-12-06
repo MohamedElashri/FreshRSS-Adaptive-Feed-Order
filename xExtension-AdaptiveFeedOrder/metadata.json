@@ -1,0 +1,9 @@
+{
+  "name": "Adaptive Feed Order",
+  "author": "Adaptive Feed Order contributors",
+  "description": "Choose the order per feed or rank across subscriptions with keywords, stars, and manual bumps.",
+  "version": "0.1.0",
+  "entrypoint": "AdaptiveFeedOrder",
+  "type": "user",
+  "compatibility": "1.31.0"
+}

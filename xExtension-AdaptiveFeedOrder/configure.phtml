@@ -1,0 +1,119 @@
+<?php
+declare(strict_types=1);
+/** @var AdaptiveFeedOrderExtension $this */
+$default = $this->defaultMode();
+try {
+	$feedback = $this->feedback()->read();
+	$demotions = [0 => $feedback['demotions']] + $feedback['feeds'];
+	$feedbackUnavailable = false;
+} catch (RuntimeException) {
+	$demotions = [];
+	$feedbackUnavailable = true;
+}
+$learning = null;
+try {
+	$learning = $this->learning()->index();
+} catch (RuntimeException | JsonException $error) {
+	Minz_Log::warning('Adaptive Feed Order: ' . $error->getMessage());
+}
+$selectedRule = Minz_Request::paramString('afoRule', plaintext: true);
+$selectedLine = '';
+if ($selectedRule !== '') {
+	foreach (preg_split('/\R/u', $this->keywords()) ?: [] as $lineNumber => $line) {
+		if (AdaptiveFeedOrderRanking::normalize($line) === $selectedRule) {
+			$selectedLine = (string)$lineNumber;
+		}
+	}
+}
+?>
+<form method="post">
+	<input type="hidden" name="_csrf" value="<?= FreshRSS_Auth::csrfToken() ?>">
+	<div class="form-group">
+		<label class="group-name" for="adaptive-default-mode">Default article order</label>
+		<div class="group-controls">
+			<select id="adaptive-default-mode" name="adaptive_default_mode">
+				<?php foreach (AdaptiveFeedOrderExtension::MODES as $mode => $label) { ?>
+					<option value="<?= $mode ?>" <?= $default === $mode ? 'selected' : '' ?>><?= $label ?></option>
+				<?php } ?>
+			</select>
+			<p>Applies to every feed that uses the default. Choose a different order in an individual feed's settings.</p>
+		</div>
+	</div>
+	<div class="form-group">
+		<label class="group-name" for="adaptive-keywords">Keyword rules</label>
+		<div class="group-controls">
+			<textarea id="adaptive-keywords" name="adaptive_keywords" rows="8" maxlength="4000" data-rule-line="<?= $selectedLine ?>"
+				placeholder="+ agentic systems&#10;+ CUDA&#10;- product announcement"><?= AdaptiveFeedOrderRanking::escape($this->keywords()) ?></textarea>
+			<p>Use one phrase per line. A plus raises priority. A minus lowers it.</p>
+		</div>
+	</div>
+	<div class="form-group">
+		<label><input name="adaptive_learn" type="checkbox" value="1" <?= $this->learn() ? 'checked' : '' ?>>
+			Learn from my starred articles</label>
+	</div>
+	<div class="form-group form-actions">
+		<button class="btn btn-important" type="submit">Save</button>
+	</div>
+</form>
+
+<?php if ($feedbackUnavailable || array_filter($demotions) !== []) { ?>
+	<section class="adaptive-feedback-settings">
+		<h3>Lowered phrases</h3>
+		<?php if ($feedbackUnavailable) { ?>
+			<p class="alert alert-warn">Saved phrase feedback is unavailable.</p>
+		<?php } ?>
+		<?php foreach ($demotions as $feedId => $phrases) {
+			$feedId = (int)$feedId;
+			$feed = $feedId > 0 ? FreshRSS_Category::findFeed(FreshRSS_Context::categories(), $feedId) : null;
+			$scope = $feedId === 0 ? 'All feeds' : ($feed?->name() ?? "Feed #$feedId");
+			foreach ($phrases as $phrase) { ?>
+				<form class="adaptive-saved-phrase" method="post" action="<?= _url(AdaptiveFeedOrderExtension::CONTROLLER, 'removeRule') ?>"
+					id="<?= AdaptiveFeedOrderFeedback::anchor($phrase, $feedId) ?>">
+					<input type="hidden" name="_csrf" value="<?= FreshRSS_Auth::csrfToken() ?>">
+					<input type="hidden" name="phrase" value="<?= AdaptiveFeedOrderRanking::escape($phrase) ?>">
+					<input type="hidden" name="feed" value="<?= $feedId ?>">
+					<span dir="auto"><?= AdaptiveFeedOrderRanking::escape($phrase) ?> <small><?= AdaptiveFeedOrderRanking::escape(html_entity_decode($scope, ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?></small></span>
+					<button type="submit" class="btn" aria-label="Remove lowered phrase <?= AdaptiveFeedOrderRanking::escape($phrase) ?>">Remove</button>
+				</form>
+			<?php } ?>
+		<?php } ?>
+	</section>
+<?php } ?>
+
+<section class="adaptive-feedback-settings" id="adaptive-learning">
+	<h3>Learning index</h3>
+	<?php if ($learning === null) { ?>
+		<p class="alert alert-warn">The learning index is unavailable.</p>
+	<?php } else { ?>
+		<p><?= count($learning['samples']) ?> starred title samples and <?= count($learning['terms']) ?> learned terms.</p>
+		<a class="btn" href="<?= _url(AdaptiveFeedOrderExtension::CONTROLLER, 'downloadLearning') ?>">Download learning JSON</a>
+		<?php if ($learning['terms'] !== []) { ?>
+			<details class="adaptive-learning-terms">
+				<summary>View learned terms</summary>
+				<table>
+					<thead><tr><th scope="col">Term</th><th scope="col">Weight</th></tr></thead>
+					<tbody>
+						<?php $terms = $learning['terms'];
+						usort($terms, static fn (array $a, array $b): int => $b['weight'] <=> $a['weight'] ?: strcmp($a['term'], $b['term']));
+						foreach ($terms as $term) { ?>
+							<tr>
+								<td dir="auto"><?= AdaptiveFeedOrderRanking::escape($term['term']) ?></td>
+								<td><?= number_format($term['weight'], 2) ?></td>
+							</tr>
+						<?php } ?>
+					</tbody>
+				</table>
+			</details>
+		<?php } ?>
+	<?php } ?>
+	<form class="adaptive-import" method="post" enctype="multipart/form-data"
+		action="<?= _url(AdaptiveFeedOrderExtension::CONTROLLER, 'importLearning') ?>">
+		<input type="hidden" name="_csrf" value="<?= FreshRSS_Auth::csrfToken() ?>">
+		<label for="adaptive-learning-file">Import learning JSON</label>
+		<p>Import merges the title samples from another FreshRSS installation with your own.</p>
+		<div class="adaptive-lower-field">
+			<input id="adaptive-learning-file" name="learning_file" type="file" accept=".json,application/json" required>
+			<button class="btn" type="submit">Import</button>
+		</div>
+	</form>
+</section>

@@ -1,0 +1,66 @@
+<?php
+declare(strict_types=1);
+?>
+<a class="btn adaptive-priority<?= $active ? ' active' : '' ?>" href="<?= $url ?>"
+	<?= $active ? 'aria-current="page"' : '' ?> title="Ranked articles from your subscriptions">
+	<span aria-hidden="true">↑</span> Priority
+</a>
+<?php if ($active) { ?>
+	<a class="btn adaptive-mix<?= $mix ? ' active' : '' ?>" href="<?= $mixUrl ?>" role="switch"
+		aria-checked="<?= $mix ? 'true' : 'false' ?>" title="Limit repeated sources near the top">Mix sources</a>
+<?php } ?>
+<template id="adaptive-article-controls">
+	<button type="button" class="adaptive-row-button" data-article-bump aria-pressed="false">
+		<span class="adaptive-arrow" aria-hidden="true">↑</span><span data-bump-label>Bump</span>
+	</button>
+	<button type="button" class="adaptive-row-button" data-article-details aria-label="Why this rank?" aria-haspopup="dialog">Why?</button>
+</template>
+<template id="adaptive-reading-ui">
+	<header class="transition adaptive-bumped-section">
+		<h2>Bumped <span data-bumped-count></span></h2>
+		<button type="button" class="adaptive-row-button" data-read-next>Read next</button>
+	</header>
+	<dialog class="adaptive-dialog" aria-labelledby="adaptive-dialog-title">
+		<div class="adaptive-dialog-body">
+			<header class="adaptive-dialog-header">
+				<div>
+					<h2 id="adaptive-dialog-title">Article priority</h2>
+					<p class="adaptive-article-title" data-article-title dir="auto"></p>
+				</div>
+				<button type="button" class="adaptive-close" data-close-dialog aria-label="Close article priority" autofocus>×</button>
+			</header>
+			<section class="adaptive-dialog-section" aria-labelledby="adaptive-explanation-title">
+				<h3 id="adaptive-explanation-title">Why this rank?</h3>
+				<div data-explanation aria-live="polite"></div>
+			</section>
+			<form class="adaptive-dialog-section" data-lower-form>
+				<h3>Less like this</h3>
+				<p id="adaptive-phrase-help">Choose a phrase from this article to lower similar articles.</p>
+				<div class="adaptive-phrases" data-phrase-suggestions></div>
+				<label for="adaptive-lower-phrase">Phrase to lower</label>
+				<div class="adaptive-lower-field">
+					<input type="text" id="adaptive-lower-phrase" name="phrase" dir="auto" required
+						aria-describedby="adaptive-phrase-help">
+					<select name="scope" aria-label="Apply phrase to">
+						<option value="feed">This feed</option>
+						<option value="all">All feeds</option>
+					</select>
+				</div>
+				<div class="adaptive-preview" data-phrase-preview aria-live="polite"></div>
+				<div class="adaptive-dialog-actions">
+					<button type="submit" class="btn btn-important">Lower priority</button>
+				</div>
+				<p class="adaptive-error" data-lower-error role="alert" hidden></p>
+			</form>
+		</div>
+	</dialog>
+	<aside class="adaptive-notice" aria-label="Priority feedback" hidden>
+		<p data-notice-text role="status" dir="auto"></p>
+		<div class="adaptive-notice-actions">
+			<button type="button" class="adaptive-row-button" data-undo>Undo</button>
+			<button type="button" class="adaptive-row-button" data-jump>Jump to top</button>
+			<a class="adaptive-row-button" data-open-priority>Open Priority</a>
+			<button type="button" class="adaptive-close" data-dismiss aria-label="Dismiss notification">×</button>
+		</div>
+	</aside>
+</template>
